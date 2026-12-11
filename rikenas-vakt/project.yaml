@@ -1,0 +1,71 @@
+# Rikenas Vakt — Claude Code Game Studios config.
+# Installed into RikenasVakt_UE\project.yaml by rikenas-vakt/install_rv.py.
+# Schema: .claude/docs/effects-map.md. Change values with /project-settings.
+
+schema_version: 1
+
+framework:
+  version: 1.3.0
+  last_upgraded: 2026-12-11
+
+project:
+  name: "Rikenas Vakt"
+  genre: "RTS"
+  stage: Production          # main path playable (Build\Windows v15+); adopted, not reached via /gate-check
+  kind: game
+
+modes:
+  rigor: standard            # 5 GDD sections, lean review, standard QA evidence
+  automation: guided         # minor decisions proceed; many threads work in parallel
+  automation_always_ask:
+    - scope_changes
+    - file_deletions
+    - schema_changes
+
+engine:
+  name: "Unreal"
+  version: "5.8"
+  language: "C++"            # all C++, no Blueprints (README)
+  rendering: "Lumen + Nanite (deferred)"
+  physics: "Chaos"
+  path: "A:/Unreal/UE_5.8"
+  code_root: "Source/RikenasVaktUE"
+  test_root: "Tools/SimTests" # RVSim checks; in-engine tests are RV.Sim.*
+
+specialists:
+  code: "unreal-specialist"
+  shader: "technical-artist"   # GPU soldier animation in M_RV_Unit, fog, materials
+  ui: "ui-programmer"          # HUD is a C++ canvas HUD, not UMG
+  additional: ["ue-replication-specialist", "ai-programmer"]   # listen-server for 2 players; AiPlayer
+
+naming:
+  classes: PascalCase        # plus Unreal prefixes U/A/F/E/I/T and the RV prefix (ARVBattalion)
+  variables: PascalCase
+  constants: SCREAMING_SNAKE # UNVERIFIED — not sourceable from docs/engine-reference/unreal/
+  signals: PascalCase On<Event>
+  files: PascalCase
+  scenes: PascalCase
+
+platform:
+  multiplayer: true          # listen-server, 2 players
+  online: false
+  targets: [PC]
+  primary_input: "Keyboard/Mouse"
+  gamepad_support: "None"
+  touch_support: "None"
+  cert_tier: none
+
+performance:
+  target_framerate: 60
+  frame_budget_ms: 16.67     # vegetation 3 ms, fx 4 ms (thread budgets)
+  enforce: warn
+
+commands:
+  # Run from RikenasVakt_UE in Git Bash. Take the Unreal lock (.rv-coordination) before build/test/run.
+  build: "powershell -NoProfile -ExecutionPolicy Bypass -File Tools/Build.ps1"
+  test: '"A:/Unreal/UE_5.8/Engine/Binaries/Win64/UnrealEditor-Cmd.exe" "$(pwd -W 2>/dev/null || pwd)/RikenasVaktUE.uproject" -ExecCmds="Automation RunTests RV.Sim; Quit" -unattended -nullrhi -stdout -FullStdOutLogOutput'
+  run: '"A:/Unreal/UE_5.8/Engine/Binaries/Win64/UnrealEditor.exe" "$(pwd -W 2>/dev/null || pwd)/RikenasVaktUE.uproject" -game -windowed -ResX=1280 -ResY=720'
+  smoke: '"A:/Unreal/UE_5.8/Engine/Binaries/Win64/UnrealEditor-Cmd.exe" "$(pwd -W 2>/dev/null || pwd)/RikenasVaktUE.uproject" -game -nullrhi -unattended -stdout -ExecCmds="Quit"'
+
+features:
+  session_state: off         # progress is kept in Rapport\ and the threads, not production/session-state

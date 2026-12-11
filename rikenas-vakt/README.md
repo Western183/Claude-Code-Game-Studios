@@ -22,8 +22,9 @@ Unreal-projektet `RikenasVakt_UE`, anpassade för Rikenas Vakt.
 4. Släpp låset. Starta om Claude Code-sessionen i RikenasVakt_UE så att hooks
    och regler laddas, och kör `/project-settings` för att se inställningarna.
 
-`<kit>` är `Gamedevlopment\work\game-studios\kit\` (kopia av forkens
-`rikenas-vakt/` plus `.claude/` och `docs/engine-reference/`).
+`<kit>` är mappen `rikenas-vakt` i en utcheckning av forken, eller i
+`Gamedevlopment\work\game-studios\` efter att `game-studios-kit.zip` packats upp
+där (zippen innehåller `rikenas-vakt/`, `.claude/` och `docs/engine-reference/`).
 
 ## Krav och kända effekter
 
